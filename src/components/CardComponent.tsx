@@ -1,14 +1,17 @@
 import { useContext, useState } from "react";
 import { useNavigate } from "react-router";
 import axios from "axios";
-import type { Media } from "../context/MediaContext";
+import { MediaContext, type Media } from "../context/MediaContext";
 import { AuthContext } from "../context/AuthContext";
 import Score from "./Score";
+import MediaDetailsModal from "./MediaDetailsModal";
 
 function CardComponent(props: Media) {
   const navigate = useNavigate();
   const authContext = useContext(AuthContext);
+  const mediaContext = useContext(MediaContext);
   const [menuOpen, setMenuOpen] = useState(false);
+  const [detailsOpen, setDetailsOpen] = useState(false);
 
   const date = new Date(props.completedDate);
   const formattedDate = Number.isNaN(date.getTime())
@@ -41,7 +44,18 @@ function CardComponent(props: Media) {
     }
   };
 
+  const handleCommentUpdated = (newComment: string) => {
+    if (!mediaContext) return;
+
+    mediaContext.updateMedia(
+      mediaContext.media.map((item) =>
+        item._id === props._id ? { ...item, comment: newComment } : item
+      )
+    );
+  };
+
   return (
+    <>
     <article className="group relative flex w-full flex-col overflow-hidden rounded-2xl border border-slate-800 bg-slate-900 transition-all duration-300 hover:border-slate-700 hover:shadow-lg hover:shadow-black/30">
       <div className="relative">
         <img
@@ -89,6 +103,29 @@ function CardComponent(props: Media) {
               role="menu"
               className="absolute right-0 mt-2 w-36 overflow-hidden rounded-xl border border-slate-800 bg-slate-950/95 p-1 shadow-xl shadow-black/40 backdrop-blur-md"
             >
+              <button
+                type="button"
+                role="menuitem"
+                onClick={() => {
+                  setMenuOpen(false);
+                  setDetailsOpen(true);
+                }}
+                className="flex w-full items-center gap-2 rounded-lg px-3 py-2 text-left text-sm text-slate-200 transition-colors hover:bg-slate-800 hover:text-white"
+              >
+                <svg
+                  xmlns="http://www.w3.org/2000/svg"
+                  viewBox="0 0 24 24"
+                  fill="currentColor"
+                  className="size-4"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm8.706-1.442c1.146-.573 2.437.463 2.126 1.706l-.709 2.836.042-.02a.75.75 0 0 1 .67 1.34l-.04.022c-1.147.573-2.438-.463-2.127-1.706l.71-2.836-.042.02a.75.75 0 1 1-.671-1.34l.041-.022ZM12 9a.75.75 0 1 0 0-1.5.75.75 0 0 0 0 1.5Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+                Details
+              </button>
               <button
                 type="button"
                 role="menuitem"
@@ -158,8 +195,41 @@ function CardComponent(props: Media) {
           </span>
           <span className="text-xs text-slate-400">{formattedDate}</span>
         </div>
+
+        <button
+          type="button"
+          onClick={() => setDetailsOpen(true)}
+          className={`mt-3 inline-flex w-full items-center justify-center gap-2 rounded-lg border px-3 py-2 text-xs font-medium transition-colors ${
+            props.comment?.trim()
+              ? "border-indigo-500/30 bg-indigo-500/10 text-indigo-300 hover:border-indigo-500/50 hover:bg-indigo-500/20"
+              : "border-slate-800 bg-slate-950/40 text-slate-400 hover:border-slate-700 hover:bg-slate-800 hover:text-white"
+          }`}
+        >
+          <svg
+            xmlns="http://www.w3.org/2000/svg"
+            viewBox="0 0 24 24"
+            fill="currentColor"
+            className="size-4"
+          >
+            <path
+              fillRule="evenodd"
+              d="M4.804 21.644A6.707 6.707 0 0 0 6 21.75a6.721 6.721 0 0 0 3.583-1.029c.774.182 1.584.279 2.417.279 5.322 0 9.75-3.97 9.75-9 0-5.03-4.428-9-9.75-9s-9.75 3.97-9.75 9c0 2.409 1.025 4.587 2.674 6.192.232.226.277.428.254.543a3.73 3.73 0 0 1-.814 1.686.75.75 0 0 0 .44 1.223Z"
+              clipRule="evenodd"
+            />
+          </svg>
+          {props.comment?.trim() ? "View comment" : "Add a comment"}
+        </button>
       </div>
     </article>
+
+    {detailsOpen && (
+      <MediaDetailsModal
+        media={props}
+        onClose={() => setDetailsOpen(false)}
+        onCommentUpdated={handleCommentUpdated}
+      />
+    )}
+    </>
   );
 }
 
