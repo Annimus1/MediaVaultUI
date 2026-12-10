@@ -84,7 +84,7 @@ function Catalog() {
   }, [mediaContext?.currentAmount, mediaContext?.queryString]);
 
   return (
-    <div className='mx-auto grid w-full max-w-7xl grid-cols-1 gap-4 px-4 py-4 sm:px-6 md:grid-cols-2 md:gap-6 lg:grid-cols-3 lg:px-8 xl:grid-cols-4'>
+    <div id="media-grid" className='mx-auto grid w-full max-w-7xl scroll-mt-20 grid-cols-1 gap-4 px-4 py-4 sm:px-6 md:grid-cols-2 md:gap-6 lg:grid-cols-3 lg:px-8 xl:grid-cols-4'>
       { // display loading skeletons
         isLoading && !error &&
         Array.from({ length: 10 }).map((_, index) => (
