@@ -1,9 +1,25 @@
-import { useContext, useEffect, useState, type JSX } from "react";
+import { useContext, useEffect, useRef, useState, type JSX } from "react";
 import { MediaContext } from "../context/MediaContext";
 
 function Pagination() {
   const mediaContext = useContext(MediaContext);
   const [buttons, setButtons] = useState<JSX.Element[]>([]);
+  const isInitialRender = useRef(true);
+
+  useEffect(() => {
+    if (isInitialRender.current) {
+      isInitialRender.current = false;
+      return;
+    }
+
+    const grid = document.getElementById("media-grid");
+
+    if (grid) {
+      grid.scrollIntoView({ behavior: "smooth", block: "start" });
+    } else {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  }, [mediaContext?.currentAmount]);
 
   useEffect(() => {
     const totalAmount = mediaContext?.totalAmount ?? 0;
