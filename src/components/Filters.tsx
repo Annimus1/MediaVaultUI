@@ -1,14 +1,7 @@
 import React from 'react';
 import { DayPicker } from 'react-day-picker';
 import { MediaContext } from '../context/MediaContext';
-
-const MEDIA_TYPES = [
-  { value: 'movie', label: 'Movie' },
-  { value: 'serie', label: 'Serie' },
-  { value: 'anime', label: 'Anime' },
-  { value: 'videogame', label: 'Video Game' },
-  { value: 'book', label: 'Book' },
-];
+import { MEDIA_TYPES } from '../constants/media';
 
 const LANGUAGES = [
   { value: 'spanish', label: 'Spanish' },
