@@ -14,6 +14,37 @@ Authorization: Bearer <token>
 `token` is read from `localStorage` by `AuthContext` and attached to every
 request.
 
+## Media filters
+
+### `GET /`
+
+Returns the authenticated user's paginated media, optionally filtered. The
+catalog builds the URL as `${VITE_URL}/?page=<n>` plus a raw query string.
+
+#### Score comparison parameters
+
+The UI score range is `0..5`; values are multiplied by 2 before being sent, so
+the backend receives `0..10`. Send **at most one** score comparison parameter:
+
+| UI operator | Query parameter | Meaning                         |
+| ----------- | --------------- | ------------------------------- |
+| `=`         | `score`         | Exact score.                    |
+| `>`         | `scoreGt`       | Strictly greater than.          |
+| `>=`        | `scoreG`        | Greater than or equal.          |
+| `<`         | `scoreLt`       | Strictly less than.             |
+| `<=`        | `scoreL`        | Less than or equal.             |
+
+Omit all of them for no score filter. Other supported filters keep their
+existing names: `mediaType`, `language`, `from`, `to`.
+
+#### Example
+
+```
+GET /?page=1&scoreGt=8&mediaType=movie&language=english
+```
+
+An invalid score (non-numeric or outside `0..10`) returns `400`.
+
 ## Reports
 
 ### `GET /reports`
